@@ -11,6 +11,7 @@ from xml.sax.saxutils import escape
 
 
 TERMINAL_PUNCTUATION = re.compile(r'[.!?…]+[\"\'”’)\]]*$')
+MARKER_LEAD_SECONDS = 0.5
 
 
 @dataclass(frozen=True)
@@ -54,7 +55,7 @@ def alignment_to_markers(result) -> list[SentenceMarker]:
         confidence = sum(probabilities) / len(probabilities) if probabilities else 0.0
         markers.append(SentenceMarker(
             index=len(markers) + 1,
-            time=max(0.0, float(timed[0].start)),
+            time=max(0.0, float(timed[0].start) - MARKER_LEAD_SECONDS),
             end=max(float(timed[0].start), float(timed[-1].end)),
             text=text,
             confidence=round(confidence, 4),

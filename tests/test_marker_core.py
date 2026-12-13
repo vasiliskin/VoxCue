@@ -39,14 +39,14 @@ class MarkerCoreTests(unittest.TestCase):
         result = SimpleNamespace(segments=[SimpleNamespace(words=words)])
         markers = alignment_to_markers(result)
         self.assertEqual(len(markers), 2)
-        self.assertEqual(markers[0].time, 0.1)
-        self.assertEqual(markers[1].time, 1.0)
+        self.assertEqual(markers[0].time, 0.0)
+        self.assertEqual(markers[1].time, 0.5)
         self.assertEqual(markers[1].text, "Second sentence!")
         self.assertEqual(format_time(1.5), "00:00:01.500")
 
     def test_wav_audio_and_markers(self):
         markers = alignment_to_markers(SimpleNamespace(segments=[SimpleNamespace(words=[
-            SimpleNamespace(word="Test.", start=0.25, end=0.5, probability=1.0),
+            SimpleNamespace(word="Test.", start=0.75, end=1.0, probability=1.0),
         ])]))
         destination = self.root / "marked.wav"
         write_marked_wav(self.source, destination, markers)
@@ -65,6 +65,7 @@ class MarkerCoreTests(unittest.TestCase):
 
         report = json.loads(destination.with_suffix(".markers.json").read_text(encoding="utf-8"))
         self.assertEqual(report["marker_count"], 1)
+        self.assertEqual(report["markers"][0]["time"], 0.25)
         self.assertEqual(report["markers"][0]["language"] if "language" in report["markers"][0] else report["language"], "en")
 
 
