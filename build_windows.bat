@@ -18,7 +18,7 @@ echo ```text >> "%GITHUB_STEP_SUMMARY%"
 type "build-windows.log" >> "%GITHUB_STEP_SUMMARY%"
 echo ``` >> "%GITHUB_STEP_SUMMARY%"
 if "%build_exit%"=="0" exit /b 0
-powershell -NoProfile -Command "$text = [IO.File]::ReadAllText('build-windows.log'); if ($text.Length -gt 12000) { $text = $text.Substring($text.Length - 12000) }; $text = $text.Replace('%','%25').Replace([string][char]13,'%0D').Replace([string][char]10,'%0A'); Write-Output ('::error title=VoxCue build failed::' + $text)"
+powershell -NoProfile -Command "$text = [IO.File]::ReadAllText('build-windows.log'); $text = [regex]::Replace($text,'[\r\n]+',' | '); $text = [regex]::Replace($text,'[^\x20-\x7E]','?'); if ($text.Length -gt 12000) { $text = $text.Substring($text.Length - 12000) }; $text = $text.Replace('%','%25'); Write-Output ('::error title=VoxCue build failed::' + $text)"
 exit /b %build_exit%
 
 :build
