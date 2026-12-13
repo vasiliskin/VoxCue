@@ -1,4 +1,5 @@
 $ErrorActionPreference = "Stop"
+$ProgressPreference = "SilentlyContinue"
 $Root = Split-Path -Parent $PSScriptRoot
 $FfmpegBin = Join-Path $Root "vendor\ffmpeg\bin"
 $Models = Join-Path $Root "models"
@@ -11,7 +12,11 @@ if (-not (Test-Path $FfmpegExe) -or -not (Test-Path $FfprobeExe)) {
     $Archive = Join-Path $Root "ffmpeg-windows.zip"
     $Extracted = Join-Path $Root "ffmpeg-windows"
     Invoke-WebRequest -Uri "https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/ffmpeg-master-latest-win64-gpl.zip" -OutFile $Archive
-    Expand-Archive -Path $Archive -DestinationPath $Extracted -Force
+    if (Test-Path $Extracted) {
+        Remove-Item $Extracted -Recurse -Force
+    }
+    Add-Type -AssemblyName System.IO.Compression.FileSystem
+    [System.IO.Compression.ZipFile]::ExtractToDirectory($Archive, $Extracted)
     Copy-Item (Get-ChildItem $Extracted -Recurse -Filter "ffmpeg.exe").FullName $FfmpegExe -Force
     Copy-Item (Get-ChildItem $Extracted -Recurse -Filter "ffprobe.exe").FullName $FfprobeExe -Force
     Remove-Item $Archive -Force
